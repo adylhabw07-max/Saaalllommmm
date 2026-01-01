@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0ea5e9">
+    <title>FAYOUD AI SUPREME X25</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #0ea5e9; --accent: #8b5cf6; --dark: #020617; }
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background-color: var(--dark); color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .glass { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.5rem; }
+        .btn-supreme { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-supreme:active { transform: scale(0.95); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .active-tab { background-color: #0ea5e9 !important; color: white !important; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3); }
+        .check-card { cursor: pointer; transition: 0.2s; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .check-card.active { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-up { animation: slideUp 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-200">
+
+    <div id="app" class="max-w-xl mx-auto px-4 pb-28">
+        
+        <!-- Header -->
+        <header class="py-6 flex justify-between items-center sticky top-0 z-[100] bg-slate-950/80 backdrop-blur-md">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-sky-600 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-600/20">
+                    <span class="text-white font-black text-2xl italic">F</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight leading-none uppercase">Fayoud Supreme</h1>
+                    <span class="text-[9px] text-sky-400 font-bold uppercase tracking-[0.2em]">Quantum Bio-Link X25</span>
+                </div>
+            </div>
+            <button onclick="resetData()" class="p-3 glass text-rose-500 hover:bg-rose-500/10">✕</button>
+        </header>
+
+        <!-- View 1: Onboarding & Medical Check -->
+        <div id="setupView" class="space-y-6">
+            <div class="glass p-8 space-y-6 border-t-4 border-sky-500 animate-up">
+                <div class="text-center">
+                    <h2 class="text-2xl font-black mb-1">ابدأ التحليل الشامل</h2>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase">ادخل بياناتك بدقة لتحصل على نتائج 100%</p>
+                </div>
+
+                <!-- Basic Inputs -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-black text-slate-500 mr-2 uppercase">الوزن (كجم)</label>
+                        <input type="number" id="weight" placeholder="90" class="w-full p-4 glass font-black text-center outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-black text-sky-500 mr-2 uppercase">الهدف (كجم)</label>
+                        <input type="number" id="target_w" placeholder="75" class="w-full p-4 glass border-sky-500/20 font-black text-center outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-black text-slate-500 mr-2 uppercase">الطول (سم)</label>
+                        <input type="number" id="height" placeholder="175" class="w-full p-3 glass text-sm font-black text-center outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-black text-slate-500 mr-2 uppercase">الخصر (سم)</label>
+                        <input type="number" id="waist" placeholder="95" class="w-full p-3 glass text-sm font-black text-center outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[9px] font-black text-slate-500 mr-2 uppercase">الرقبة (سم)</label>
+                        <input type="number" id="neck" placeholder="40" class="w-full p-3 glass text-sm font-black text-center outline-none">
+                    </div>
+                </div>
+
+                <!-- Medical Symptoms -->
+                <div class="space-y-3">
+                    <p class="text-[10px] font-black text-sky-400 uppercase text-center tracking-widest">هل تعاني من أي من الآتي؟</p>
+                    <div class="grid grid-cols-2 gap-2" id="symptomsList"></div>
+                </div>
+
+                <div class="flex items-center gap-3 p-4 glass bg-white/5">
+                    <input type="checkbox" id="rememberMe" class="w-5 h-5 accent-sky-500" checked>
+                    <label for="rememberMe" class="text-xs font-bold text-slate-400">حفظ تسجيل الدخول والبيانات</label>
+                </div>
+
+                <button onclick="initApp()" class="w-full py-5 btn-supreme rounded-2xl font-black text-lg shadow-xl italic uppercase">توليد النظام المتكامل</button>
+            </div>
+        </div>
+
+        <!-- View 2: Dashboard -->
+        <div id="mainView" class="hidden space-y-6">
+            
+            <!-- Quick Info Bar -->
+            <div class="flex gap-3 overflow-x-auto no-scrollbar py-2">
+                <div class="glass p-4 min-w-[140px] border-b-2 border-rose-500">
+                    <p class="text-[8px] font-black text-slate-500 uppercase">الحرق الأساسي (BMR)</p>
+                    <h3 id="stat_bmr" class="text-lg font-black text-rose-500">--</h3>
+                </div>
+                <div class="glass p-4 min-w-[140px] border-b-2 border-emerald-500">
+                    <p class="text-[8px] font-black text-slate-500 uppercase">نسبة الدهون</p>
+                    <h3 id="stat_bf" class="text-lg font-black text-emerald-500">--%</h3>
+                </div>
+                <div class="glass p-4 min-w-[140px] border-b-2 border-blue-500">
+                    <p class="text-[8px] font-black text-slate-500 uppercase">الماء المطلوب</p>
+                    <h3 id="stat_water" class="text-lg font-black text-blue-500">-- لتر</h3>
+                </div>
+            </div>
+
+            <!-- TDEE Card -->
+            <div class="glass p-6 bg-gradient-to-br from-sky-600/20 to-transparent border-sky-500/30">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] font-black text-sky-400 uppercase mb-1 tracking-widest">السعرات اليومية للهدف</p>
+                        <h2 id="stat_tdee" class="text-4xl font-black italic">--</h2>
+                    </div>
+                    <button onclick="toggleFasting()" id="fastingBtn" class="p-4 glass rounded-2xl flex flex-col items-center">
+                        <span id="fastIcon">☀️</span>
+                        <span class="text-[8px] font-black uppercase mt-1">صيام</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex p-1.5 glass rounded-[2rem] sticky top-20 z-50">
+                <button onclick="tab('meals')" id="t_meals" class="flex-1 py-4 rounded-[1.5rem] text-[10px] font-black transition-all active-tab">الوجبات</button>
+                <button onclick="tab('med')" id="t_med" class="flex-1 py-4 rounded-[1.5rem] text-[10px] font-black transition-all">المكملات</button>
+                <button onclick="tab('chart')" id="t_chart" class="flex-1 py-4 rounded-[1.5rem] text-[10px] font-black transition-all">التقدم</button>
+            </div>
+
+            <!-- Content Sections -->
+            <div id="sec_meals" class="space-y-4 animate-up">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar py-1" id="daySelector"></div>
+                <div id="mealContainer" class="space-y-4"></div>
+            </div>
+
+            <div id="sec_med" class="hidden space-y-4 animate-up">
+                <div class="p-2 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
+                    <h4 class="text-xs font-black uppercase">البروتوكول العلاجي والمكملات:</h4>
+                </div>
+                <div id="protocolList" class="space-y-3"></div>
+            </div>
+
+            <div id="sec_chart" class="hidden space-y-6 animate-up">
+                <div class="glass p-6"><canvas id="mainChart"></canvas></div>
+                <div class="glass p-6 flex gap-3">
+                    <input type="number" id="log_w" step="0.1" placeholder="سجل وزنك اليومي" class="flex-1 p-4 glass rounded-xl outline-none font-black text-center">
+                    <button onclick="saveLog()" class="px-6 btn-supreme rounded-xl font-black">حفظ</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Chef Modal -->
+    <div id="chefModal" class="fixed inset-0 bg-black/95 z-[200] hidden flex items-center justify-center p-6 backdrop-blur-xl">
+        <div class="glass p-8 max-w-sm w-full relative border-sky-500/30 animate-up">
+            <button onclick="closeChef()" class="absolute top-4 left-4 text-slate-500">✕</button>
+            <div class="flex items-center gap-4 mb-6">
+                <div class="text-4xl">👨‍🍳</div>
+                <div>
+                    <h3 id="chefTitle" class="text-xl font-black text-sky-400"></h3>
+                    <p class="text-[9px] font-bold text-slate-500 uppercase">تعليمات التحضير الدقيقة</p>
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div class="p-4 bg-white/5 rounded-xl border border-white/5">
+                    <p id="chefRecipe" class="text-sm leading-relaxed text-slate-300"></p>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center" id="chefMacros"></div>
+            </div>
+            <button onclick="closeChef()" class="w-full mt-6 py-4 btn-supreme rounded-xl font-black text-sm">شكراً شيف!</button>
+        </div>
+    </div>
+
+    <script>
+        const SYMPTOMS_DB = [
+            { id: 'h_dig', n: 'عسر هضم', icon: '🍃', s: [{n: 'Probiotics', d: '1 Cap', t: 'على الريق', l: '30 يوم'}] },
+            { id: 'h_met', n: 'ضعف حرق', icon: '🔥', s: [{n: 'L-Carnitine', d: '2000mg', t: 'قبل الكارديو', l: '8 أسابيع'}] },
+            { id: 'h_wat', n: 'احتباس ماء', icon: '💧', s: [{n: 'Potassium', d: '99mg', t: 'بعد العشاء', l: '14 يوم'}] },
+            { id: 'h_ins', n: 'أرق ونوم متقطع', icon: '🌙', s: [{n: 'Magnesium', d: '400mg', t: 'قبل النوم', l: 'مستمر'}] }
+        ];
+
+        const FOOD_DB = {
+            breakfast: [
+                {n: "أومليت سبانخ", p: 13, c: 3, f: 10, r: "اخفق البيض مع السبانخ، رشة فلفل، وشوحه بمسحة زيت زيتون."},
+                {n: "جبنة قريش بالكتان", p: 12, c: 4, f: 5, r: "جبنة قريش مع زيت كتان وكمون وخيار لزيادة الشبع."}
+            ],
+            lunch: [
+                {n: "صدور دجاج مشوية", p: 31, c: 0, f: 3.5, r: "تبل الصدور بالليمون والزبادي واشوها في القلاية الهوائية."},
+                {n: "سمك فيليه بالفرن", p: 22, c: 0, f: 2, r: "تبل بالثوم والكسبرة وضعها في الفرن 15 دقيقة."}
+            ],
+            dinner: [
+                {n: "تونة دايت", p: 25, c: 1, f: 1, r: "صفِ الزيت تماماً، أضف ليمون وفلفل ألوان وبصل أخضر."},
+                {n: "زبادي يوناني", p: 10, c: 6, f: 5, r: "زبادي طبيعي بدون سكر، ممتاز للاستشفاء العضلي ليلاً."}
+            ],
+            carbs: [
+                {n: "أرز بسمتي", c: 28, p: 2.7, f: 0.3},
+                {n: "بطاطس مسلوقة", c: 17, p: 2, f: 0.1},
+                {n: "بطاطا حلوة", c: 20, p: 1.6, f: 0.1}
+            ]
+        };
+
+        let state = {
+            u: null,
+            day: 0,
+            isFasting: false,
+            symptoms: new Set(),
+            logs: [],
+            swaps: [0, 0, 0, 0]
+        };
+
+        function renderSymptoms() {
+            document.getElementById('symptomsList').innerHTML = SYMPTOMS_DB.map(s => `
+                <div onclick="toggleSymptom('${s.id}')" id="sym-${s.id}" class="check-card glass p-3 flex flex-col items-center gap-1 text-center rounded-2xl">
+                    <span class="text-xl">${s.icon}</span>
+                    <span class="text-[9px] font-black">${s.n}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleSymptom(id) {
+            if(state.symptoms.has(id)) {
+                state.symptoms.delete(id);
+                document.getElementById(`sym-${id}`).classList.remove('active');
+            } else {
+                state.symptoms.add(id);
+                document.getElementById(`sym-${id}`).classList.add('active');
+            }
+        }
+
+        function initApp() {
+            const d = {
+                w: parseFloat(document.getElementById('weight').value),
+                tw: parseFloat(document.getElementById('target_w').value),
+                h: parseFloat(document.getElementById('height').value),
+                waist: parseFloat(document.getElementById('waist').value),
+                neck: parseFloat(document.getElementById('neck').value)
+            };
+
+            if(!d.w || !d.tw || !d.waist) return alert("يرجى ملء القياسات المطلوبة");
+
+            // 1. Fat % (Navy)
+            let bf = 495 / (1.0324 - 0.19077 * Math.log10(d.waist - d.neck) + 0.15456 * Math.log10(d.h)) - 450;
+            bf = Math.max(5, bf.toFixed(1));
+
+            // 2. BMR (Katch-McArdle)
+            const lbm = d.w * (1 - (bf/100));
+            const bmr = Math.round(370 + (21.6 * lbm));
+
+            // 3. TDEE & Adjustment (12 week default)
+            const maintenance = bmr * 1.5;
+            const dailyAdj = ((d.tw - d.w) * 7700) / (12 * 7);
+            const targetTdee = Math.round(maintenance + dailyAdj);
+
+            // 4. Water
+            const water = (d.w * 0.033) + (state.symptoms.has('h_wat') ? 1 : 0);
+
+            state.u = { ...d, bf, bmr, tdee: targetTdee, water: water.toFixed(1) };
+            if(state.logs.length === 0) state.logs = [{d: new Date().toLocaleDateString('ar-EG'), w: d.w}];
+
+            if(document.getElementById('rememberMe').checked) save();
+            render();
+        }
+
+        function render() {
+            if(!state.u) return;
+            document.getElementById('setupView').classList.add('hidden');
+            document.getElementById('mainView').classList.remove('hidden');
+            
+            document.getElementById('stat_bmr').innerText = state.u.bmr + " kcal";
+            document.getElementById('stat_bf').innerText = state.u.bf + "%";
+            document.getElementById('stat_tdee').innerText = state.u.tdee + " kcal";
+            document.getElementById('stat_water').innerText = state.u.water;
+
+            renderMeals();
+            renderProtocol();
+            renderChart();
+        }
+
+        function renderMeals() {
+            const days = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+            document.getElementById('daySelector').innerHTML = days.map((d, i) => `
+                <button onclick="state.day=${i};renderMeals();" class="px-6 py-3 rounded-2xl text-[10px] font-black shrink-0 ${state.day === i ? 'bg-sky-600' : 'bg-white/5 text-slate-500'}">${d}</button>
+            `).join('');
+
+            let plan = [
+                {n: "الإفطار", r: 0.3, db: 'breakfast', c: 'border-emerald-500'},
+                {n: "الغداء", r: 0.4, db: 'lunch', c: 'border-sky-500'},
+                {n: "العشاء", r: 0.3, db: 'dinner', c: 'border-indigo-500'}
+            ];
+
+            if(state.isFasting) {
+                plan = [
+                    {n: "إفطار المغرب", r: 0.6, db: 'lunch', c: 'border-amber-500'},
+                    {n: "وجبة السحور", r: 0.4, db: 'breakfast', c: 'border-indigo-500'}
+                ];
+            }
+
+            document.getElementById('mealContainer').innerHTML = plan.map((m, i) => {
+                const targetCal = state.u.tdee * m.r;
+                const pool = FOOD_DB[m.db];
+                const carbPool = FOOD_DB.carbs;
+                
+                const item = pool[(state.day + (state.swaps[i]||0)) % pool.length];
+                const carb = carbPool[(state.day + i) % carbPool.length];
+
+                // Calculations
+                const gP = Math.round(targetCal / ((item.p*4 + item.f*9 + item.c*4)/100));
+                const gC = Math.round((targetCal * 0.3) / ((carb.c*4 + carb.p*4)/100));
+
+                return `
+                    <div class="glass p-5 border-r-4 ${m.c} animate-up">
+                        <div class="flex justify-between items-center mb-4">
+                            <div><h4 class="font-black text-sm">${m.n}</h4><p class="text-[9px] text-slate-500 font-bold">${Math.round(targetCal)} سعرة</p></div>
+                            <div class="flex gap-2">
+                                <button onclick="openChef('${item.n}', '${item.r}', ${item.p}, ${item.c}, ${item.f})" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-xl">👨‍🍳</button>
+                                <button onclick="swapMeal(${i})" class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-xl text-sm">🔄</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-900/50 p-4 rounded-2xl border border-white/5">
+                                <p class="text-[9px] text-sky-400 font-bold mb-1 uppercase truncate">${item.n}</p>
+                                <p class="text-2xl font-black">${gP}<span class="text-xs text-slate-500 mr-1">جم</span></p>
+                            </div>
+                            <div class="bg-slate-900/50 p-4 rounded-2xl border border-white/5">
+                                <p class="text-[9px] text-indigo-400 font-bold mb-1 uppercase truncate">${carb.n}</p>
+                                <p class="text-2xl font-black">${gC}<span class="text-xs text-slate-500 mr-1">جم</span></p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderProtocol() {
+            let html = "";
+            state.symptoms.forEach(sid => {
+                const symptom = SYMPTOMS_DB.find(s => s.id === sid);
+                symptom.s.forEach(supp => {
+                    html += `
+                        <div class="glass p-4 border-r-4 border-rose-500/50 flex justify-between items-center">
+                            <div>
+                                <h4 class="text-sm font-black text-white">${supp.n}</h4>
+                                <p class="text-[10px] text-slate-500 font-bold italic">${supp.t}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[11px] font-black text-rose-500">${supp.d}</p>
+                                <p class="text-[8px] text-slate-600 uppercase">لمدة: ${supp.l}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+            document.getElementById('protocolList').innerHTML = html || "<p class='text-center text-slate-500 py-10 italic text-xs'>لا توجد أعراض مسجلة حالياً.</p>";
+        }
+
+        function toggleFasting() {
+            state.isFasting = !state.isFasting;
+            document.getElementById('fastIcon').innerText = state.isFasting ? "🌙" : "☀️";
+            document.getElementById('fastingBtn').classList.toggle('border-amber-500', state.isFasting);
+            renderMeals();
+        }
+
+        function openChef(name, recipe, p, c, f) {
+            document.getElementById('chefTitle').innerText = name;
+            document.getElementById('chefRecipe').innerText = recipe;
+            document.getElementById('chefMacros').innerHTML = `
+                <div class="glass p-2"><p class="text-[8px] font-bold">بروتين</p><p class="text-sky-400 font-black">${p}g</p></div>
+                <div class="glass p-2"><p class="text-[8px] font-bold">كارب</p><p class="text-indigo-400 font-black">${c}g</p></div>
+                <div class="glass p-2"><p class="text-[8px] font-bold">دهون</p><p class="text-rose-400 font-black">${f}g</p></div>
+            `;
+            document.getElementById('chefModal').classList.remove('hidden');
+        }
+
+        function closeChef() { document.getElementById('chefModal').classList.add('hidden'); }
+        function swapMeal(i) { state.swaps[i] = (state.swaps[i] || 0) + 1; renderMeals(); }
+        function tab(t) {
+            ['meals', 'med', 'chart'].forEach(x => {
+                document.getElementById('sec_'+x).classList.add('hidden');
+                document.getElementById('t_'+x).classList.remove('active-tab');
+            });
+            document.getElementById('sec_'+t).classList.remove('hidden');
+            document.getElementById('t_'+t).classList.add('active-tab');
+            if(t === 'chart') setTimeout(renderChart, 100);
+        }
+
+        function saveLog() {
+            const w = parseFloat(document.getElementById('log_w').value);
+            if(!w) return;
+            state.logs.push({ d: new Date().toLocaleDateString('ar-EG'), w: w });
+            save(); render();
+            document.getElementById('log_w').value = '';
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('mainChart');
+            if(!ctx) return;
+            if(window.wChart) window.wChart.destroy();
+            window.wChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: state.logs.map(l => l.d),
+                    datasets: [{
+                        label: 'تطور الوزن',
+                        data: state.logs.map(l => l.w),
+                        borderColor: '#0ea5e9',
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                        pointRadius: 6
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } } }
+            });
+        }
+
+        function save() { 
+            const data = { ...state, symptoms: Array.from(state.symptoms) };
+            localStorage.setItem('fayoud_supreme_x25', JSON.stringify(data)); 
+        }
+        function resetData() { if(confirm("هل تريد تصفير كل البيانات؟")) { localStorage.clear(); location.reload(); } }
+
+        window.onload = () => {
+            renderSymptoms();
+            const saved = localStorage.getItem('fayoud_supreme_x25');
+            if(saved) {
+                const data = JSON.parse(saved);
+                state = { ...data, symptoms: new Set(data.symptoms) };
+                render();
+            }
+        };
+    </script>
+</body>
+</html>
